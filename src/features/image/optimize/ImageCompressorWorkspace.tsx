@@ -402,6 +402,7 @@ export default function ImageCompressorWorkspace() {
                       </span>
                     </div>
                     <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg bg-white p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded previews use runtime object URLs. */}
                       <img
                         src={previewUrl}
                         alt="Original"
@@ -421,6 +422,7 @@ export default function ImageCompressorWorkspace() {
                       </span>
                     </div>
                     <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg bg-white p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Compressed previews use runtime object URLs. */}
                       <img
                         src={outputUrl}
                         alt="Compressed"
@@ -431,6 +433,7 @@ export default function ImageCompressorWorkspace() {
                 </div>
               ) : (
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                 {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded previews use runtime object URLs. */}
                   <img
                     src={previewUrl}
                     alt="Original uploaded image"

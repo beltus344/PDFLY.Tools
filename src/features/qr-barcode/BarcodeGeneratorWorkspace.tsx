@@ -124,7 +124,7 @@ function validateBarcode(value: string, format: BarcodeFormat): string {
 export default function BarcodeGeneratorWorkspace() {
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const [value, setValue] = useState("EZLIVO-2026");
+  const [value, setValue] = useState("PDFLY.Tools-2026");
   const [format, setFormat] = useState<BarcodeFormat>("CODE128");
   const [lineColor, setLineColor] = useState("#1E293B");
   const [backgroundColor, setBackgroundColor] = useState("#FFFFFF");
@@ -184,7 +184,7 @@ export default function BarcodeGeneratorWorkspace() {
   ]);
 
   const handleReset = () => {
-    setValue("EZLIVO-2026");
+    setValue("PDFLY.Tools-2026");
     setFormat("CODE128");
     setLineColor("#1E293B");
     setBackgroundColor("#FFFFFF");
@@ -229,7 +229,7 @@ export default function BarcodeGeneratorWorkspace() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ezlivo-barcode.svg";
+    link.download = "pdfly.tools-barcode.svg";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -270,7 +270,7 @@ export default function BarcodeGeneratorWorkspace() {
           const pngUrl = URL.createObjectURL(pngBlob);
           const link = document.createElement("a");
           link.href = pngUrl;
-          link.download = "ezlivo-barcode.png";
+          link.download = "pdfly.tools-barcode.png";
           document.body.appendChild(link);
           link.click();
           link.remove();

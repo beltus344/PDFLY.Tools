@@ -319,10 +319,10 @@ export default function PDFToPowerPointWorkspace() {
       });
 
       pptx.layout = customLayoutName;
-      pptx.author = "EZLIVO";
+      pptx.author = "PDFLY.Tools";
       pptx.subject = "PDF to PowerPoint conversion";
       pptx.title = cleanFileName(file.name);
-      pptx.company = "EZLIVO";
+      pptx.company = "PDFLY.Tools";
       // Removed pptx.lang = "en-US" (not in PptxGenJS TypeScript types)
 
       canvas = document.createElement("canvas");

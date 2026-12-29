@@ -382,6 +382,7 @@ export default function ImageCropperWorkspace() {
                 onPointerCancel={handlePointerUp}
                 className="relative inline-block max-h-full max-w-full cursor-crosshair touch-none select-none overflow-hidden"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element -- The uploaded image is previewed from a runtime object URL. */}
                 <img
                   ref={imageRef}
                   src={sourceUrl}
@@ -528,6 +529,7 @@ export default function ImageCropperWorkspace() {
                   Image Ready
                 </div>
                 <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg bg-white p-1">
+                 {/* eslint-disable-next-line @next/next/no-img-element -- The cropped result is previewed from a runtime object URL. */}
                   <img
                     src={outputUrl}
                     alt="Cropped result"

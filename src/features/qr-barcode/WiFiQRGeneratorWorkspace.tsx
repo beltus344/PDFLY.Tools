@@ -127,7 +127,7 @@ export default function WiFiQRGeneratorWorkspace() {
 
     const link = document.createElement("a");
     link.href = qrImage;
-    link.download = "ezlivo-wifi-qr.png";
+    link.download = "pdfly.tools-wifi-qr.png";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -367,6 +367,7 @@ export default function WiFiQRGeneratorWorkspace() {
                 </div>
               ) : qrImage ? (
                 <div className="text-center">
+                 {/* eslint-disable-next-line @next/next/no-img-element -- The generated QR image is a data URL. */}
                   <img
                     src={qrImage}
                     alt="Wi-Fi connection QR code"

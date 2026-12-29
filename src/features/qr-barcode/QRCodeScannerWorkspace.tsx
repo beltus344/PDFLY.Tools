@@ -51,6 +51,7 @@ export default function QRCodeScannerWorkspace() {
   useEffect(() => {
     if (!cameraActive) return;
 
+    const videoElement = videoRef.current;
     let animationId = 0;
     let stopped = false;
 
@@ -117,8 +118,8 @@ export default function QRCodeScannerWorkspace() {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = null;
+      if (videoElement) {
+        videoElement.srcObject = null;
       }
     };
   }, [cameraActive]);

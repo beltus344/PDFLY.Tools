@@ -221,7 +221,7 @@ export default function CSVToExcelWorkspace() {
       const ExcelJS = await import("exceljs");
       const workbook = new ExcelJS.Workbook();
 
-      workbook.creator = "EZLIVO";
+      workbook.creator = "PDFLY.Tools";
       workbook.subject = "CSV to Excel conversion";
       workbook.created = new Date();
 

@@ -219,7 +219,7 @@ export default function HashCheckerWorkspace() {
     if (!file || !generatedHash) return;
 
     const report = [
-      "EZLIVO HASH CHECKER REPORT",
+      "PDFLY.Tools HASH CHECKER REPORT",
       "==========================",
       "",
       `File name: ${file.name}`,

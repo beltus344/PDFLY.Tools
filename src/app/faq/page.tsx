@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | EZLIVO",
+  title: "Frequently Asked Questions | PDFLY.Tools",
   description:
-    "Find answers about EZLIVO tools, file processing, privacy and downloads.",
+    "Find answers about PDFLY.Tools, file processing, privacy and downloads.",
 };
 
 const faqGroups = [
@@ -23,9 +23,9 @@ const faqGroups = [
     icon: Wrench,
     questions: [
       {
-        question: "What is EZLIVO?",
+        question: "What is PDFLY.Tools?",
         answer:
-          "EZLIVO is an online utility platform that brings document, image, developer and everyday tools together in one convenient place.",
+          "PDFLY.Tools is an online utility platform that brings document, image, developer and everyday tools together in one convenient place.",
       },
       {
         question: "How do I use a tool?",
@@ -38,9 +38,9 @@ const faqGroups = [
           "No account is required for the current basic tools. You can open supported tools directly from your browser.",
       },
       {
-        question: "Can I use EZLIVO on my mobile phone?",
+        question: "Can I use PDFLY.Tools on my mobile phone?",
         answer:
-          "Yes. EZLIVO is designed to work on desktop, tablet and mobile browsers. Some large-file operations may work better on a desktop.",
+          "Yes. PDFLY.Tools is designed to work on desktop, tablet and mobile browsers. Some large-file operations may work better on a desktop.",
       },
     ],
   },
@@ -66,7 +66,7 @@ const faqGroups = [
       {
         question: "Why is a tool not available yet?",
         answer:
-          "EZLIVO is being developed in stages. Some tools may still be under development. We are adding and testing more workspaces over time.",
+          "PDFLY.Tools is being developed in stages. Some tools may still be under development. We are adding and testing more workspaces over time.",
       },
       {
         question: "Will converted files look exactly like the original?",
@@ -80,14 +80,14 @@ const faqGroups = [
     icon: ShieldCheck,
     questions: [
       {
-        question: "Does EZLIVO upload my files?",
+        question: "Does PDFLY.Tools upload my files?",
         answer:
           "Many tools are designed for browser-based processing, so files can be handled directly on your device. Check the privacy note inside each tool because processing methods can differ.",
       },
       {
-        question: "Does EZLIVO permanently store my documents?",
+        question: "Does PDFLY.Tools permanently store my documents?",
         answer:
-          "EZLIVO is designed to avoid permanent storage of user documents. Browser-based tools use temporary browser resources, which should be cleared when no longer needed.",
+          "PDFLY.Tools is designed to avoid permanent storage of user documents. Browser-based tools use temporary browser resources, which should be cleared when no longer needed.",
       },
       {
         question: "Should I upload sensitive documents?",
@@ -143,7 +143,7 @@ export default function FAQPage() {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-500 sm:text-base">
-            Find quick answers about EZLIVO, using online tools,
+            Find quick answers about PDFLY.Tools, using online tools,
             file processing and privacy.
           </p>
         </div>

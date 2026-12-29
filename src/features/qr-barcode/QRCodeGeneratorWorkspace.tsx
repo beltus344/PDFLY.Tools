@@ -109,7 +109,7 @@ export default function QRCodeGeneratorWorkspace() {
 
     const link = document.createElement("a");
     link.href = qrImage;
-    link.download = "ezlivo-qr-code.png";
+    link.download = "pdfly.tools-qr-code.png";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -342,6 +342,7 @@ export default function QRCodeGeneratorWorkspace() {
                   </p>
                 </div>
               ) : qrImage ? (
+               /* eslint-disable-next-line @next/next/no-img-element -- The generated QR image is a data URL. */
                 <img
                   src={qrImage}
                   alt="Generated QR code"

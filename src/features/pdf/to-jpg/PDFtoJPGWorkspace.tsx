@@ -266,7 +266,7 @@ export default function PDFtoJPGWorkspace() {
   function downloadImage(page: ConvertedPage) {
     const link = document.createElement("a");
     link.href = page.url;
-    link.download = `ezlivo-page-${page.pageNumber}.jpg`;
+    link.download = `pdfly.tools-page-${page.pageNumber}.jpg`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -307,7 +307,7 @@ export default function PDFtoJPGWorkspace() {
       const link = document.createElement("a");
 
       link.href = zipUrl;
-      link.download = "ezlivo-pdf-images.zip";
+      link.download = "pdfly.tools-pdf-images.zip";
 
       document.body.appendChild(link);
       link.click();
@@ -494,6 +494,7 @@ export default function PDFtoJPGWorkspace() {
                     </div>
 
                     <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Converted page previews use runtime-generated object URLs. */}
                       <img
                         src={page.url}
                         alt={`Converted PDF page ${page.pageNumber}`}

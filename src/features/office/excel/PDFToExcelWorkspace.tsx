@@ -336,7 +336,7 @@ export default function PDFToExcelWorkspace() {
       const ExcelJS = await import("exceljs");
       const workbook = new ExcelJS.Workbook();
 
-      workbook.creator = "EZLIVO";
+      workbook.creator = "PDFLY.Tools";
       workbook.subject = "PDF to Excel conversion";
       workbook.created = new Date();
 

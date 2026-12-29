@@ -176,7 +176,7 @@ export default function EMICalculatorWorkspace() {
     if (!result) return "";
 
     return [
-      "EZLIVO - EMI CALCULATION REPORT",
+      "PDFLY.Tools - EMI CALCULATION REPORT",
       "================================",
       "",
       `Loan Amount: ${formatCurrency(result.principal, currency)}`,
@@ -223,7 +223,7 @@ export default function EMICalculatorWorkspace() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "ezlivo-emi-report.txt";
+      anchor.download = "pdfly.tools-emi-report.txt";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

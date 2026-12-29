@@ -313,7 +313,7 @@ export default function JPGtoPDFWorkspace() {
     if (!outputUrl) return;
     const link = document.createElement("a");
     link.href = outputUrl;
-    link.download = "ezlivo-images-to-pdf.pdf";
+    link.download = "pdfly.tools-images-to-pdf.pdf";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -452,7 +452,7 @@ export default function JPGtoPDFWorkspace() {
 
                   <div className="mt-2 text-center">
                     <p className="truncate text-[11px] font-semibold text-slate-700 group-hover:text-teal-700">
-                      ezlivo-images-to-pdf.pdf
+                      pdfly.tools-images-to-pdf.pdf
                     </p>
                     <p className="text-[10px] text-slate-400">
                       {formatSize(outputSize)}
@@ -511,6 +511,7 @@ export default function JPGtoPDFWorkspace() {
                       </div>
 
                       <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5">
+                       {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded image previews use runtime object URLs. */}
                         <img
                           src={image.previewUrl}
                           alt={image.file.name}

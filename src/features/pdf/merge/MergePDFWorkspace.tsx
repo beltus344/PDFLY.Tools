@@ -121,7 +121,7 @@ export default function MergePDFWorkspace() {
 
             const link = document.createElement("a");
             link.href = downloadUrl;
-            link.download = `ezlivo-merged-${Date.now()}.pdf`;
+            link.download = `pdfly.tools-merged-${Date.now()}.pdf`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

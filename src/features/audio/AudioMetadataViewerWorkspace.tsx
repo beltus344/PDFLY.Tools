@@ -328,7 +328,7 @@ export default function AudioMetadataViewerWorkspace() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ezlivo-audio-metadata.json";
+    link.download = "pdfly.tools-audio-metadata.json";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -540,6 +540,7 @@ export default function AudioMetadataViewerWorkspace() {
                 {/* Cover Artwork Card */}
                 <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center">
                   {coverUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element -- Embedded artwork is exposed as a runtime object URL. */
                     <img
                       src={coverUrl}
                       alt="Embedded album artwork"

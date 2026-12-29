@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Wrench, ShieldCheck, ArrowUpRight, Heart } from "lucide-react";
+import Image from "next/image";
+import { Wrench, ShieldCheck, ArrowUpRight } from "lucide-react";
 
 const toolCategories = [
   { name: "PDF Tools", href: "/pdf" },
@@ -73,7 +74,7 @@ export default function Footer() {
               </span>
 
               <span className="text-2xl font-extrabold tracking-tight text-white">
-                EZLIVO<span className="text-teal-400">.</span>
+                PDFLY<span className="text-teal-400">.Tools</span>
               </span>
             </Link>
 
@@ -168,14 +169,27 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 sm:flex-row">
           <p className="text-xs text-[#94a3b8]">
-            © {currentYear} EZLIVO. All rights reserved.
+            © {currentYear} PDFLY.Tools. All rights reserved.
           </p>
 
-          <p className="flex items-center gap-1.5 text-xs text-[#94a3b8]">
-            Made with
-            <Heart size={13} className="fill-teal-500 text-teal-500" />
-            for everyone.
-          </p>
+          <div className="flex items-center gap-1.5 text-xs text-[#94a3b8]">
+            <span>Designed and developed by</span>
+            <a
+              href="https://beltus.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-teal-400 underline-offset-4 transition-colors hover:text-white hover:underline"
+            >
+              <Image
+                src="/images/beltuz-logo.png"
+                alt="Beltus Logo"
+                width={16}
+                height={16}
+                className="h-4 w-4 rounded-sm object-contain"
+              />
+              <span>Beltus</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>

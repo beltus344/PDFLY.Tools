@@ -314,8 +314,8 @@ export default function SVGToPDFWorkspace() {
       const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
 
       const pdf = await PDFDocument.create();
-      pdf.setTitle(`${fileName || "SVG"} - EZLIVO`);
-      pdf.setCreator("EZLIVO SVG to PDF Converter");
+      pdf.setTitle(`${fileName || "SVG"} - PDFLY.Tools`);
+      pdf.setCreator("PDFLY.Tools SVG to PDF Converter");
 
       const embeddedImage = await pdf.embedPng(pngBytes);
       const aspectRatio = dimensions.width / dimensions.height;
@@ -503,6 +503,7 @@ export default function SVGToPDFWorkspace() {
             </div>
           ) : (
             <div className="flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+             {/* eslint-disable-next-line @next/next/no-img-element -- The uploaded SVG preview uses a runtime object URL. */}
               <img
                 src={sourceUrl}
                 alt="SVG file preview"

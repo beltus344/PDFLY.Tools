@@ -14,9 +14,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | EZLIVO",
+  title: "Privacy Policy | PDFLY.Tools",
   description:
-    "Read the EZLIVO Privacy Policy and understand how browser-based file processing and personal information are handled.",
+    "Read the PDFLY.Tools Privacy Policy and understand how browser-based file processing and personal information are handled.",
 };
 
 const sections = [
@@ -24,7 +24,7 @@ const sections = [
     id: "information",
     title: "1. Information We Handle",
     content: [
-      "EZLIVO is designed to provide online utility tools without requiring an account for basic use.",
+      "PDFLY.Tools is designed to provide online utility tools without requiring an account for basic use.",
       "Depending on how you use the platform, information you enter into a tool may be processed inside your browser. This can include text, document data, images and other file contents.",
       "We do not intentionally maintain an application database of uploaded document contents in the current platform.",
     ],
@@ -44,14 +44,14 @@ const sections = [
     content: [
       "Browser-based tools may use temporary memory, Blob objects, canvas resources and object URLs while processing your files.",
       "Temporary resources should be released when you remove a file, reset a workspace or close the page. You can also close the browser tab after completing your work.",
-      "Files that you download are saved to a location controlled by your browser and device. EZLIVO does not control how your device stores those downloaded copies.",
+      "Files that you download are saved to a location controlled by your browser and device. PDFLY.Tools does not control how your device stores those downloaded copies.",
     ],
   },
   {
     id: "contact",
     title: "4. Contact Form Information",
     content: [
-      "The current EZLIVO contact form prepares a message and copies it to your clipboard. It does not submit the message to an EZLIVO server.",
+      "The current PDFLY.Tools contact form prepares a message and copies it to your clipboard. It does not submit the message to a PDFLY.Tools server.",
       "You choose what to do with the copied message. For example, you may paste it into an email or another communication channel.",
       "Information shared through an external email or communication service will be handled according to that service's own privacy policy.",
     ],
@@ -61,7 +61,7 @@ const sections = [
     title: "5. Technical Information",
     content: [
       "When you visit a website, the hosting and infrastructure providers may process technical request information such as IP address, browser details, device information, timestamps and security logs.",
-      "The exact information collected and its retention period depend on the hosting, security and infrastructure services used to operate EZLIVO.",
+      "The exact information collected and its retention period depend on the hosting, security and infrastructure services used to operate PDFLY.Tools.",
       "We will update this policy when additional analytics, monitoring, advertising or other data-collection services are introduced.",
     ],
   },
@@ -69,9 +69,9 @@ const sections = [
     id: "sharing",
     title: "6. Sharing and Third-Party Services",
     content: [
-      "EZLIVO is designed to minimize unnecessary sharing of user file contents.",
+      "PDFLY.Tools is designed to minimize unnecessary sharing of user file contents.",
       "Browser-based processing libraries run as part of the tool experience. If a future tool requires an external API or service, its data flow should be disclosed in that tool's instructions.",
-      "We do not promise that third-party services have the same privacy practices as EZLIVO. Review their policies before using externally processed services.",
+      "We do not promise that third-party services have the same privacy practices as PDFLY.Tools. Review their policies before using externally processed services.",
     ],
   },
   {
@@ -86,7 +86,7 @@ const sections = [
     id: "children",
     title: "8. Children's Privacy",
     content: [
-      "EZLIVO is a general-purpose utility platform and is not specifically designed to collect personal information from children.",
+      "PDFLY.Tools is a general-purpose utility platform and is not specifically designed to collect personal information from children.",
       "Parents and guardians should supervise children's use of online services and help them avoid sharing personal or sensitive information unnecessarily.",
     ],
   },
@@ -119,7 +119,7 @@ export default function PrivacyPage() {
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-500 sm:text-base">
-            Understand how EZLIVO approaches file processing,
+            Understand how PDFLY.Tools approaches file processing,
             information handling and privacy.
           </p>
 
@@ -209,7 +209,7 @@ export default function PrivacyPage() {
                     Our Privacy Approach
                   </h2>
                   <p className="mt-2 text-sm leading-7 text-teal-900/80">
-                    EZLIVO aims to minimize unnecessary data collection
+                    PDFLY.Tools aims to minimize unnecessary data collection
                     and process files locally wherever possible. The
                     processing method can vary between individual tools.
                   </p>
@@ -278,7 +278,7 @@ export default function PrivacyPage() {
                 href="/contact"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-600"
               >
-                Contact EZLIVO
+                Contact PDFLY.Tools
                 <ArrowRight size={16} />
               </Link>
             </section>
@@ -297,7 +297,7 @@ export default function PrivacyPage() {
         <Globe size={25} className="mx-auto text-teal-600" />
 
         <h2 className="mt-4 text-2xl font-bold text-slate-800">
-          Explore EZLIVO with confidence.
+          Explore PDFLY.Tools with confidence.
         </h2>
 
         <p className="mt-2 text-sm text-slate-500">

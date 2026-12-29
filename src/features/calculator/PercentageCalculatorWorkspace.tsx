@@ -142,7 +142,7 @@ export default function PercentageCalculatorWorkspace() {
     }
 
     const report = [
-      "EZLIVO - PERCENTAGE CALCULATION",
+      "PDFLY.Tools - PERCENTAGE CALCULATION",
       "--------------------------------",
       `Calculation: ${result.data.title}`,
       `Result: ${formatNumber(result.data.value)}${mode === "what-percent" || mode === "change" ? "%" : ""}`,
@@ -167,7 +167,7 @@ export default function PercentageCalculatorWorkspace() {
 
     try {
       const report = [
-        "EZLIVO - PERCENTAGE CALCULATION",
+        "PDFLY.Tools - PERCENTAGE CALCULATION",
         "--------------------------------",
         `Calculation: ${result.data.title}`,
         `First Value: ${firstValue}`,
@@ -185,7 +185,7 @@ export default function PercentageCalculatorWorkspace() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "ezlivo-percentage-result.txt";
+      anchor.download = "pdfly.tools-percentage-result.txt";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

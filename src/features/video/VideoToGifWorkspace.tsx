@@ -630,6 +630,7 @@ export default function VideoToGifWorkspace() {
                 </div>
 
                 <div className="mb-3 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2">
+                 {/* eslint-disable-next-line @next/next/no-img-element -- Native rendering preserves the animation of the generated GIF object URL. */}
                   <img
                     src={outputURL}
                     alt="Generated animated GIF"
