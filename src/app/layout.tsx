@@ -14,8 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://utlivo.vercel.app";
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://pdfly.tools"
+).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

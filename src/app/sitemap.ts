@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { categories } from "@/data/categories";
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://pdfly.tools"
 ).replace(/\/+$/, "");
 
 const implementedTools = [
