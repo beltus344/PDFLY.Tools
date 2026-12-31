@@ -43,10 +43,6 @@ export const metadata: Metadata = {
     "PDFLY.Tools",
   ],
 
-  alternates: {
-    canonical: "/",
-  },
-
   robots: {
     index: true,
     follow: true,

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { categories } from "@/data/categories";
+import type { Metadata } from "next";
 
 export const instant = false;
 
@@ -33,6 +34,13 @@ interface CategoryPageProps {
   params: Promise<{
     category: string;
   }>;
+}
+
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const { category: slug } = await params;
+  const category = categories.find((item) => item.slug === slug);
+
+  return category ? { alternates: { canonical: `/${category.slug}` } } : {};
 }
 
 export default async function CategoryPage({

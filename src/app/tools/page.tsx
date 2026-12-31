@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -19,6 +20,11 @@ import {
 } from "lucide-react";
 
 import { categories as toolCatalog } from "@/data/categories";
+import { implementedToolPaths } from "@/data/implemented-tool-paths";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/tools" },
+};
 
 const categories = [
   {
@@ -134,95 +140,7 @@ function createSlug(value: string): string {
     .replace(/^-|-$/g, "");
 }
 
-const implementedToolPaths = new Set([
-  "/pdf/merge-pdf",
-  "/pdf/split-pdf",
-  "/pdf/compress-pdf",
-  "/pdf/word-to-pdf",
-  "/pdf/excel-to-pdf",
-  "/pdf/powerpoint-to-pdf",
-  "/pdf/pdf-to-word",
-  "/pdf/pdf-to-excel",
-  "/pdf/pdf-to-powerpoint",
-  "/pdf/pdf-to-jpg",
-  "/pdf/jpg-to-pdf",
-  "/pdf/csv-to-pdf",
-  "/pdf/pdf-to-csv",
-  "/pdf/pdf-to-txt",
-  "/pdf/protect-pdf",
-  "/pdf/rotate-pdf",
-  "/pdf/svg-to-pdf",
-  
 
-  "/image/image-compressor",
-  "/image/image-resizer",
-  "/image/image-cropper",
-  "/image/jpg-to-png",
-  "/image/png-to-jpg",
-
-  "/office/word-to-txt",
-  "/office/txt-to-word",
-  "/office/csv-to-excel",
-  "/office/excel-to-csv",
-
-  "/text/word-counter",
-  "/text/character-counter",
-  "/text/case-converter",
-  "/text/remove-duplicate-lines",
-  "/text/text-diff",
-
-  "/developer/json-formatter",
-  "/developer/json-validator",
-  "/developer/base64-encoder-decoder",
-  "/developer/url-encoder-decoder",
-  "/developer/uuid-generator",
-  "/developer/jwt-decoder",
-
-  "/calculator/age-calculator",
-  "/calculator/percentage-calculator",
-  "/calculator/emi-calculator",
-  "/calculator/gst-calculator",
-  "/calculator/bmi-calculator",
-  "/calculator/discount-calculator",
-
-  "/qr-barcode/qr-code-generator",
-  "/qr-barcode/qr-code-scanner",
-  "/qr-barcode/wi-fi-qr-generator",
-  "/qr-barcode/url-qr-generator",
-
-  "/color-design/color-picker",
-  "/color-design/hex-to-rgb",
-  "/color-design/rgb-to-hex",
-  "/color-design/gradient-generator",
-  "/color-design/contrast-checker",
-  "/color-design/palette-generator",
-
-  "/audio/audio-converter",
-  "/audio/audio-trimmer",
-  "/audio/audio-compressor",
-  "/audio/audio-metadata-viewer",
-
-  "/video/video-converter",
-  "/video/video-compressor",
-  "/video/video-trimmer",
-  "/video/video-to-gif",
-  "/video/video-metadata-viewer",
-
-  "/file/zip-creator",
-  "/file/zip-extractor",
-  "/file/file-type-checker",
-  "/file/file-size-converter",
-  "/qr-barcode/barcode-generator",
-  "/file/hash-checker",
-
-  "/everyday/unit-converter",
-  "/everyday/currency-converter",
-  "/everyday/time-zone-converter",
-  "/everyday/date-difference-calculator",
-  "/everyday/data-size-converter",
-  "/everyday/stopwatch",
-  "/everyday/timer",
-]);
 
 function CategoriesGrid() {
   return (

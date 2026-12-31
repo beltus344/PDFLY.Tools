@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/faq" },
   title: "Frequently Asked Questions | PDFLY.Tools",
   description:
     "Find answers about PDFLY.Tools, file processing, privacy and downloads.",

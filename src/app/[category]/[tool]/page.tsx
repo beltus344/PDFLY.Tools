@@ -5,6 +5,8 @@ import ToolWorkspace from "./ToolWorkspace";
 
 
 import { categories } from "@/data/categories";
+import { implementedToolPaths } from "@/data/implemented-tool-paths";
+import type { Metadata } from "next";
 
 export const instant = false;
 
@@ -13,6 +15,20 @@ interface ToolPageProps {
     category: string;
     tool: string;
   }>;
+}
+
+export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
+  const { category: categorySlug, tool: toolSlug } = await params;
+  const category = categories.find((item) => item.slug === categorySlug);
+  const tool = category?.tools.find((item) => createSlug(item) === toolSlug);
+
+  const canonicalPath = category && tool
+    ? `/${category.slug}/${createSlug(tool)}`
+    : "";
+
+  return canonicalPath && implementedToolPaths.has(canonicalPath)
+    ? { alternates: { canonical: canonicalPath } }
+    : {};
 }
 
 function createSlug(value: string): string {

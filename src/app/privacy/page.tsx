@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy | PDFLY.Tools",
   description:
     "Read the PDFLY.Tools Privacy Policy and understand how browser-based file processing and personal information are handled.",

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Use | PDFLY.Tools",
   description:
     "Read the terms and conditions for accessing and using PDFLY.Tools online utility tools.",

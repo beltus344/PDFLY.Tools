@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   Search,
   FileText,
@@ -20,6 +21,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const categories = [
   {

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About PDFLY.Tools | All Your Tools. One Simple Place.",
   description:
     "Discover PDFLY.Tools — a fast, browser-first online utility platform built to simplify everyday PDF, image, office, and developer tasks.",
