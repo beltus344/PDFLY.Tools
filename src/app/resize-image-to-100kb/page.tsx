@@ -5,16 +5,22 @@ import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResize
 export const metadata: Metadata = {
     title: "Resize Image to 100KB Online Free",
     description:
-        "Reduce large photos and scanned images to 100KB or less. Upload JPG, PNG or WebP images, adjust the result and download your compressed image online with UTLIVO.",
+        "Resize image to 100KB online for free. Upload your JPG or PNG, reduce the file size and download it for forms and uploads.",
     alternates: {
         canonical: "/resize-image-to-100kb",
     },
     openGraph: {
         title: "Resize Image to 100KB Online Free",
         description:
-            "Bring large photos and scanned images down to 100KB or less with UTLIVO.",
+            "Resize image to 100KB online for free. Upload your JPG or PNG, reduce the file size and download it for forms and uploads.",
         url: "/resize-image-to-100kb",
         type: "website",
+    },
+    twitter: {
+        card: "summary",
+        title: "Resize Image to 100KB Online Free",
+        description:
+            "Resize image to 100KB online for free. Upload your JPG or PNG, reduce the file size and download it for forms and uploads.",
     },
 };
 

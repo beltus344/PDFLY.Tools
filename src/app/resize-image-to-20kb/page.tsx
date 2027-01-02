@@ -5,16 +5,22 @@ import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResize
 export const metadata: Metadata = {
   title: "Resize Image to 20KB Online Free",
   description:
-    "Compress images to 20KB or less online for application forms, signatures and photo uploads. Use UTLIVO to reduce image file size quickly.",
+    "Resize image to 20KB for job, exam and ID forms. Upload your JPG or PNG, adjust the size and download the smaller file for free.",
   alternates: {
     canonical: "/resize-image-to-20kb",
   },
   openGraph: {
     title: "Resize Image to 20KB Online Free",
     description:
-      "Reduce your image to 20KB or less for online forms and uploads using UTLIVO.",
+      "Resize image to 20KB for job, exam and ID forms. Upload your JPG or PNG, adjust the size and download the smaller file for free.",
     url: "/resize-image-to-20kb",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Resize Image to 20KB Online Free",
+    description:
+      "Resize image to 20KB for job, exam and ID forms. Upload your JPG or PNG, adjust the size and download the smaller file for free.",
   },
 };
 

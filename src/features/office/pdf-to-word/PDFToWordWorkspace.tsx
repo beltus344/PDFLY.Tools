@@ -82,7 +82,6 @@ export default function PDFToWordWorkspace() {
 
     const [isDragging, setIsDragging] = useState(false);
     const [isConverting, setIsConverting] = useState(false);
-    const [preservePageBreaks, setPreservePageBreaks] = useState(true);
 
     const [progress, setProgress] = useState(0);
     const [progressText, setProgressText] = useState("");
@@ -168,7 +167,6 @@ export default function PDFToWordWorkspace() {
         let loadingTask: PDFDocumentLoadingTask | null = null;
 
         try {
-            const { Document, Packer, Paragraph, TextRun, ImageRun } = await import("docx");
             const pdfjs = await import("pdfjs-dist");
             pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
             loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
@@ -179,18 +177,10 @@ export default function PDFToWordWorkspace() {
                 throw new Error(`This PDF has ${pdf.numPages} pages. Maximum supported pages: ${MAX_PAGES}.`);
             }
             setPageCount(pdf.numPages);
-
-            const sections: Array<{
-                properties: { page: { size: { width: number; height: number }; margin: { top: number; right: number; bottom: number; left: number } } };
-                children: InstanceType<typeof Paragraph>[];
-            }> = [];
             let totalLines = 0;
-            let pagesWithoutText = 0;
-
             for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-                setProgressText(`Rendering page ${pageNumber} of ${pdf.numPages}...`);
+                setProgressText(`Checking page ${pageNumber} of ${pdf.numPages}...`);
                 const page = await pdf.getPage(pageNumber);
-                const viewport = page.getViewport({ scale: 1 });
                 const textContent = await page.getTextContent();
                 const textItems: ExtractedTextItem[] = [];
 
@@ -204,90 +194,19 @@ export default function PDFToWordWorkspace() {
                     }
                 }
 
-                const lines = groupTextIntoLines(textItems);
-                totalLines += lines.length;
-                if (lines.length === 0) pagesWithoutText++;
-
-                const pixelBudget = Math.min(4_000_000, 60_000_000 / pdf.numPages);
-                const renderScale = Math.min(
-                    2,
-                    2200 / Math.max(viewport.width, viewport.height),
-                    Math.sqrt(pixelBudget / (viewport.width * viewport.height))
-                );
-                const renderViewport = page.getViewport({ scale: renderScale });
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.ceil(renderViewport.width);
-                canvas.height = Math.ceil(renderViewport.height);
-                const context = canvas.getContext("2d", { alpha: false });
-                if (!context) throw new Error("Your browser could not create a page-rendering canvas.");
-
-                await page.render({ canvasContext: context, viewport: renderViewport, canvas }).promise;
-                const imageBytes = await new Promise<Uint8Array>((resolve, reject) => {
-                    canvas.toBlob(async (blob) => {
-                        if (!blob) {
-                            reject(new Error(`Unable to render PDF page ${pageNumber}.`));
-                            return;
-                        }
-                        resolve(new Uint8Array(await blob.arrayBuffer()));
-                    }, "image/png");
-                });
-
-                const children: InstanceType<typeof Paragraph>[] = [
-                    new Paragraph({
-                        children: [new ImageRun({
-                            type: "png",
-                            data: imageBytes,
-                            transformation: { width: viewport.width * (96 / 72), height: viewport.height * (96 / 72) },
-                        })],
-                        spacing: { before: 0, after: 0 },
-                    }),
-                    ...lines.map((line) => new Paragraph({
-                        children: [new TextRun({ text: line, vanish: true, size: 2 })],
-                        spacing: { before: 0, after: 0, line: 20 },
-                    })),
-                ];
-
-                sections.push({
-                    properties: {
-                        page: {
-                            size: { width: Math.round(viewport.width * 20), height: Math.round(viewport.height * 20) },
-                            margin: { top: 0, right: 0, bottom: 0, left: 0 },
-                        },
-                    },
-                    children,
-                });
-
-                canvas.width = 0;
-                canvas.height = 0;
+                totalLines += groupTextIntoLines(textItems).length;
                 page.cleanup();
-                setProgress(Math.round((pageNumber / pdf.numPages) * 82));
+                setProgress(Math.round((pageNumber / pdf.numPages) * 100));
             }
 
             setExtractedLineCount(totalLines);
-            setProgressText("Generating Word document...");
-            const documentSections = preservePageBreaks
-                ? sections
-                : [{ properties: sections[0].properties, children: sections.flatMap((section) => section.children) }];
-            const wordDocument = new Document({ sections: documentSections });
-            const blob = await Packer.toBlob(wordDocument);
-            const downloadUrl = URL.createObjectURL(blob);
-            const anchor = document.createElement("a");
-            anchor.href = downloadUrl;
-            anchor.download = `${file.name.replace(/\.pdf$/i, "")}.docx`;
-            document.body.appendChild(anchor);
-            anchor.click();
-            anchor.remove();
-            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
-
-            setProgress(100);
-            setProgressText("Conversion completed.");
-            setSuccess(`Rendered ${pdf.numPages} page(s) with ${totalLines} searchable text line(s).`);
-            if (pagesWithoutText > 0) {
-                setError(`${pagesWithoutText} page(s) had no selectable text. Their appearance is preserved, but OCR is required to extract their text.`);
-            }
+            setProgressText("");
+            setError(
+                "PDF to Word conversion is temporarily unavailable while we upgrade the conversion service. Please try again soon."
+            );
         } catch (err) {
-            console.error("PDF to Word conversion error:", err);
-            setError(err instanceof Error ? err.message : "Unable to convert this PDF. Please try another file.");
+            console.error("PDF to Word reading error:", err);
+            setError(err instanceof Error ? err.message : "Unable to read this PDF. Please try another file.");
             setProgressText("");
         } finally {
             if (loadingTask) {
@@ -405,26 +324,18 @@ export default function PDFToWordWorkspace() {
                         </h1>
 
                         <div className="mt-4 space-y-4">
-                            {/* Preserve Page Breaks */}
-                            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                                <input
-                                    type="checkbox"
-                                    checked={preservePageBreaks}
-                                    onChange={(event) =>
-                                        setPreservePageBreaks(event.target.checked)
-                                    }
-                                    disabled={isConverting}
-                                    className="mt-0.5 h-4 w-4 accent-teal-600"
-                                />
+                            {/* Page layout note */}
+                            <div className="flex cursor-default items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-teal-600" />
                                 <span>
                                     <span className="block text-xs font-semibold text-slate-700">
                                         Preserve page breaks
                                     </span>
                                     <span className="mt-0.5 block text-[11px] text-slate-500">
-                                        Start each PDF page on a new Word page.
+                                        Each PDF page becomes a Word page.
                                     </span>
                                 </span>
-                            </label>
+                            </div>
 
                             {/* Progress Bar */}
                             {isConverting && (
@@ -503,7 +414,7 @@ export default function PDFToWordWorkspace() {
                             {isConverting ? (
                                 <>
                                     <Loader2 size={16} className="animate-spin" />
-                                    Converting...
+                                    Checking...
                                 </>
                             ) : (
                                 <>
