@@ -20,6 +20,9 @@ const popularTools = [
   { name: "Image Compressor", href: "/image/image-compressor" },
   { name: "Image Resizer", href: "/image/image-resizer" },
   { name: "Image Cropper", href: "/image/image-cropper" },
+  { name: "Resize to 20KB", href: "/resize-image-to-20kb" },
+  { name: "Resize to 50KB", href: "/resize-image-to-50kb" },
+  { name: "Resize to 100KB", href: "/resize-image-to-100kb" },
 ];
 
 const companyLinks = [
@@ -56,7 +59,7 @@ function FooterLink({
 }
 
 export default function Footer() {
-  const currentYear = 2026;
+  const currentYear = 2027;
 
   return (
     <footer className="relative mt-auto border-t border-slate-800 bg-slate-900 text-white">

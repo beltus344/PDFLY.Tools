@@ -23,6 +23,8 @@ interface ImageInfo {
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_PIXELS = 30_000_000;
+const MIN_QUALITY = 0.08;
+const MAX_QUALITY = 0.95;
 
 const FORMATS: {
   value: ImageFormat;
@@ -70,6 +72,32 @@ function canvasToBlob(
   });
 }
 
+async function findBestQualityForTarget(
+  canvas: HTMLCanvasElement,
+  format: ImageFormat,
+  targetBytes: number
+): Promise<Blob | null> {
+  const minBlob = await canvasToBlob(canvas, format, MIN_QUALITY);
+  if (minBlob.size > targetBytes) return null;
+
+  let low = MIN_QUALITY;
+  let high = MAX_QUALITY;
+  let bestBlob = minBlob;
+
+  for (let i = 0; i < 8; i++) {
+    const mid = (low + high) / 2;
+    const blob = await canvasToBlob(canvas, format, mid);
+    if (blob.size <= targetBytes) {
+      bestBlob = blob;
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+
+  return bestBlob;
+}
+
 export default function ImageCompressorWorkspace() {
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
@@ -81,6 +109,11 @@ export default function ImageCompressorWorkspace() {
   const [outputUrl, setOutputUrl] = useState("");
 
   const [imageInfo, setImageInfo] = useState<ImageInfo | null>(null);
+  const [targetKB, setTargetKB] = useState("");
+  const [outputDimensions, setOutputDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
 
   const [format, setFormat] = useState<ImageFormat>("image/webp");
   const [quality, setQuality] = useState(75);
@@ -110,6 +143,7 @@ export default function ImageCompressorWorkspace() {
     }
     setOutputUrl("");
     setOutputBlob(null);
+    setOutputDimensions(null);
     setSuccess("");
   };
 
@@ -201,6 +235,22 @@ export default function ImageCompressorWorkspace() {
       return;
     }
 
+    const trimmedTarget = targetKB.trim();
+    const parsedTargetKB = trimmedTarget ? Number(trimmedTarget) : null;
+    if (
+      parsedTargetKB !== null &&
+      (!Number.isFinite(parsedTargetKB) ||
+        parsedTargetKB < 5 ||
+        parsedTargetKB > 5000)
+    ) {
+      setError("Target size must be between 5 KB and 5000 KB.");
+      return;
+    }
+
+    const activeFormat: ImageFormat =
+      parsedTargetKB !== null && format === "image/png" ? "image/jpeg" : format;
+    if (parsedTargetKB !== null && format === "image/png") setFormat("image/jpeg");
+
     setError("");
     setSuccess("");
     clearOutput();
@@ -210,36 +260,76 @@ export default function ImageCompressorWorkspace() {
 
     try {
       bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      let blob: Blob | null = null;
+      let finalWidth = bitmap.width;
+      let finalHeight = bitmap.height;
 
-      const context = canvas.getContext("2d");
-      if (!context) {
-        throw new Error("Unable to create image canvas.");
+      if (parsedTargetKB !== null) {
+        const targetBytes = parsedTargetKB * 1024;
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const canvas = document.createElement("canvas");
+          canvas.width = finalWidth;
+          canvas.height = finalHeight;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Unable to create image canvas.");
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = "high";
+          if (activeFormat === "image/jpeg") {
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, finalWidth, finalHeight);
+          }
+          context.drawImage(bitmap, 0, 0, finalWidth, finalHeight);
+          const candidate = await findBestQualityForTarget(
+            canvas,
+            activeFormat,
+            targetBytes
+          );
+          canvas.width = 0;
+          canvas.height = 0;
+          if (candidate && candidate.size <= targetBytes) {
+            blob = candidate;
+            break;
+          }
+          finalWidth = Math.max(1, Math.floor(finalWidth * 0.85));
+          finalHeight = Math.max(1, Math.floor(finalHeight * 0.85));
+          if (finalWidth === 1 && finalHeight === 1) break;
+        }
+        if (!blob) {
+          throw new Error(
+            `Could not compress under ${parsedTargetKB} KB. Try a slightly higher target.`
+          );
+        }
+      } else {
+        const canvas = document.createElement("canvas");
+        canvas.width = finalWidth;
+        canvas.height = finalHeight;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Unable to create image canvas.");
+        if (activeFormat === "image/jpeg") {
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(bitmap, 0, 0);
+        blob = await canvasToBlob(canvas, activeFormat, quality / 100);
+        canvas.width = 0;
+        canvas.height = 0;
       }
-
-      if (format === "image/jpeg") {
-        context.fillStyle = "#ffffff";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      context.drawImage(bitmap, 0, 0);
-
-      const blob = await canvasToBlob(canvas, format, quality / 100);
 
       bitmap.close();
       bitmap = null;
-      canvas.width = 0;
-      canvas.height = 0;
 
       const url = URL.createObjectURL(blob);
       outputUrlRef.current = url;
       setOutputBlob(blob);
       setOutputUrl(url);
+      setOutputDimensions({ width: finalWidth, height: finalHeight });
 
       const difference = file.size - blob.size;
-      if (difference > 0) {
+      if (parsedTargetKB !== null) {
+        setSuccess(
+          `Compressed to ${formatFileSize(blob.size)} (target: ${parsedTargetKB} KB).`
+        );
+      } else if (difference > 0) {
         const reduction = Math.round((difference / file.size) * 100);
         setSuccess(`Compressed! File size reduced by ${reduction}%.`);
       } else if (difference < 0) {
@@ -283,6 +373,8 @@ export default function ImageCompressorWorkspace() {
     setFile(null);
     setPreviewUrl("");
     setImageInfo(null);
+    setTargetKB("");
+    setOutputDimensions(null);
     setError("");
     setSuccess("");
     setFormat("image/webp");
@@ -416,6 +508,11 @@ export default function ImageCompressorWorkspace() {
                     <div className="mb-2 flex shrink-0 items-center justify-between text-xs">
                       <span className="font-semibold text-teal-700">
                         Compressed
+                        {outputDimensions && (
+                          <span className="ml-1 font-normal">
+                            ({outputDimensions.width} Ã— {outputDimensions.height})
+                          </span>
+                        )}
                       </span>
                       <span className="font-bold text-teal-700">
                         {formatFileSize(outputBlob.size)}
@@ -469,7 +566,11 @@ export default function ImageCompressorWorkspace() {
                     key={item.value}
                     type="button"
                     onClick={() => {
-                      setFormat(item.value);
+                      setFormat(
+                        targetKB.trim() && item.value === "image/png"
+                          ? "image/jpeg"
+                          : item.value
+                      );
                       clearOutput();
                     }}
                     disabled={isCompressing}
@@ -485,14 +586,74 @@ export default function ImageCompressorWorkspace() {
               </div>
             </div>
 
+            {/* Optional Target Size (KB) */}
+            <div className="rounded-lg border border-teal-200/80 bg-teal-50/40 px-2.5 py-2">
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="compress-target-kb" className="text-[11px] font-semibold text-teal-800">
+                  Target Size (KB) <span className="font-normal text-slate-500">optional</span>
+                </label>
+                {targetKB.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetKB("");
+                      clearOutput();
+                    }}
+                    className="text-[10px] font-semibold text-slate-500 hover:text-rose-600"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                id="compress-target-kb"
+                type="number"
+                min="5"
+                max="5000"
+                value={targetKB}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setTargetKB(value);
+                  if (value.trim() && format === "image/png") setFormat("image/jpeg");
+                  clearOutput();
+                  setError("");
+                }}
+                disabled={!file || isCompressing}
+                placeholder="e.g. 50 (leave empty for normal)"
+                className="w-full rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100 disabled:bg-slate-50"
+              />
+              <div className="mt-1.5 grid grid-cols-3 gap-1">
+                {[20, 50, 100].map((kb) => (
+                  <button
+                    key={kb}
+                    type="button"
+                    onClick={() => {
+                      setTargetKB(String(kb));
+                      if (format === "image/png") setFormat("image/jpeg");
+                      clearOutput();
+                      setError("");
+                    }}
+                    disabled={!file || isCompressing}
+                    className={`rounded-md border py-0.5 text-[10px] font-semibold transition-colors disabled:opacity-40 ${
+                      targetKB === String(kb)
+                        ? "border-teal-600 bg-teal-600 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700"
+                    }`}
+                  >
+                    {kb}KB
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Quality Slider */}
             <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="text-[11px] font-semibold text-slate-700">
-                  Image Quality
+                  Image Quality {targetKB.trim() && <span className="font-normal text-teal-700">(Auto)</span>}
                 </label>
                 <span className="text-xs font-bold text-teal-700">
-                  {quality}%
+                  {targetKB.trim() ? "Auto" : `${quality}%`}
                 </span>
               </div>
 
@@ -506,7 +667,7 @@ export default function ImageCompressorWorkspace() {
                   setQuality(Number(event.target.value));
                   clearOutput();
                 }}
-                disabled={format === "image/png" || isCompressing}
+                disabled={format === "image/png" || Boolean(targetKB.trim()) || isCompressing}
                 className="w-full cursor-pointer accent-teal-600 disabled:cursor-not-allowed disabled:opacity-40"
               />
 
@@ -533,7 +694,16 @@ export default function ImageCompressorWorkspace() {
               <div>
                 <p className="text-[10px] text-slate-500">Output</p>
                 <p className="text-xs font-bold text-slate-800">
-                  {outputBlob ? formatFileSize(outputBlob.size) : "—"}
+                  {outputBlob ? (
+                    <>
+                      {formatFileSize(outputBlob.size)}
+                      {outputDimensions && (
+                        <span className="block text-[10px] font-medium text-slate-500">
+                          {outputDimensions.width} Ã— {outputDimensions.height} px
+                        </span>
+                      )}
+                    </>
+                  ) : "—"}
                 </p>
               </div>
               <div>
@@ -585,7 +755,7 @@ export default function ImageCompressorWorkspace() {
               ) : (
                 <>
                   <ArrowDown size={16} />
-                  Compress Image
+                  {targetKB.trim() ? `Compress to ${targetKB}KB` : "Compress Image"}
                 </>
               )}
             </button>

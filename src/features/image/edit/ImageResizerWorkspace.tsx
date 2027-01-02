@@ -248,8 +248,8 @@ export default function ImageResizerWorkspace() {
       return;
     }
 
-    const outputWidth = Number(width);
-    const outputHeight = Number(height);
+    let outputWidth = Number(width);
+    let outputHeight = Number(height);
 
     if (
       !Number.isInteger(outputWidth) ||
@@ -303,17 +303,16 @@ export default function ImageResizerWorkspace() {
       }
 
       context.drawImage(bitmap, 0, 0, outputWidth, outputHeight);
-
-      const blob = await canvasToBlob(canvas, format, quality / 100);
-
-      bitmap.close();
-      bitmap = null;
+      const finalBlob = await canvasToBlob(canvas, format, quality / 100);
       canvas.width = 0;
       canvas.height = 0;
 
-      const url = URL.createObjectURL(blob);
+      bitmap.close();
+      bitmap = null;
+
+      const url = URL.createObjectURL(finalBlob);
       outputUrlRef.current = url;
-      setOutputBlob(blob);
+      setOutputBlob(finalBlob);
       setOutputUrl(url);
       setSuccess("Image resized successfully.");
     } catch (err) {
@@ -428,10 +427,10 @@ export default function ImageResizerWorkspace() {
               </div>
 
               <h3 className="text-sm font-bold text-slate-800">
-                Click to upload or drag & drop image
+                Click to upload or drag &amp; drop image
               </h3>
               <p className="mt-1 text-xs text-slate-500">
-                Resize images to exact dimensions while keeping aspect ratio
+                Resize images to exact dimensions
               </p>
 
               <button
@@ -467,7 +466,7 @@ export default function ImageResizerWorkspace() {
                       </span>
                     </div>
                     <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg bg-white p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded previews use runtime object URLs. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={previewUrl}
                         alt="Original"
@@ -487,7 +486,7 @@ export default function ImageResizerWorkspace() {
                       </span>
                     </div>
                     <div className="flex flex-1 items-center justify-center overflow-hidden rounded-lg bg-white p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- Resized previews use runtime object URLs. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={outputUrl}
                         alt="Resized"
@@ -498,7 +497,7 @@ export default function ImageResizerWorkspace() {
                 </div>
               ) : (
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                 {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded previews use runtime object URLs. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
                     alt="Original uploaded image"
@@ -517,7 +516,7 @@ export default function ImageResizerWorkspace() {
         </div>
 
         {/* RIGHT BOX: Zero-Scroll Compact Settings & Action Button */}
-        <aside className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-4 lg:h-full xl:col-span-3">
+        <aside className="flex flex-col justify-between overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-4 lg:h-full xl:col-span-3">
           <div className="space-y-2.5">
             <h1 className="border-b border-slate-100 pb-2 text-base font-bold text-slate-800">
               Image Resizer
@@ -652,15 +651,19 @@ export default function ImageResizerWorkspace() {
             {/* Quality Slider */}
             <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2">
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-slate-700">
-                  Quality
+                <label
+                  htmlFor="resize-quality"
+                  className="text-[11px] font-semibold text-slate-700"
+                >
+                  Quality{" "}
                 </label>
                 <span className="text-xs font-bold text-teal-700">
-                  {quality}%
+                  {`${quality}%`}
                 </span>
               </div>
 
               <input
+                id="resize-quality"
                 type="range"
                 min="10"
                 max="100"
@@ -670,7 +673,9 @@ export default function ImageResizerWorkspace() {
                   setQuality(Number(event.target.value));
                   clearOutput();
                 }}
-                disabled={format === "image/png" || !file || isResizing}
+                disabled={
+                  format === "image/png" || !file || isResizing
+                }
                 className="w-full cursor-pointer accent-teal-600 disabled:cursor-not-allowed disabled:opacity-40"
               />
             </div>

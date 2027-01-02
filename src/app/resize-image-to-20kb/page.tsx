@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResizerWorkspace";
@@ -6,14 +5,14 @@ import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResize
 export const metadata: Metadata = {
   title: "Resize Image to 20KB Online Free",
   description:
-    "Compress images to 20KB or less online for application forms, signatures and photo uploads. Use PDFLY.Tools to reduce image file size quickly.",
+    "Compress images to 20KB or less online for application forms, signatures and photo uploads. Use UTLIVO to reduce image file size quickly.",
   alternates: {
     canonical: "/resize-image-to-20kb",
   },
   openGraph: {
     title: "Resize Image to 20KB Online Free",
     description:
-      "Reduce your image to 20KB or less for online forms and uploads using PDFLY.Tools.",
+      "Reduce your image to 20KB or less for online forms and uploads using UTLIVO.",
     url: "/resize-image-to-20kb",
     type: "website",
   },
@@ -32,8 +31,8 @@ const steps = [
   },
   {
     number: "3",
-    title: "Compress",
-    description: "Reduce the file size while retaining as much detail as possible.",
+    title: "Choose format & compress",
+    description: "Select JPG or WebP and click Compress to 20KB.",
   },
   {
     number: "4",
@@ -88,12 +87,12 @@ export default function ResizeImageTo20KBPage() {
     <main className="min-h-screen bg-slate-50 text-slate-800">
       {/* Page Heading */}
       <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-14">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <div className="mx-auto max-w-7xl px-4 py-4 text-center sm:px-6 lg:px-8">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Resize Image to 20KB Online
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+          <p className="mx-auto mt-1 max-w-2xl text-xs text-slate-500 sm:text-sm">
             Compress photos and signatures to 20KB or less for
             online application forms and image uploads.
           </p>
@@ -230,6 +229,13 @@ export default function ResizeImageTo20KBPage() {
             className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:text-teal-700"
           >
             Resize to 100KB
+          </Link>
+
+          <Link
+            href="/image/image-resizer"
+            className="rounded-xl bg-slate-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-600"
+          >
+            Open Image Resizer
           </Link>
         </div>
       </section>

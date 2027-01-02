@@ -160,12 +160,10 @@ const popularTools = [
   },
 ];
 
-
 export default function Home() {
   return (
     <>
       <main className="min-h-screen bg-slate-50 text-slate-800">
-
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
           {/* Subtle Dot Grid Pattern */}
@@ -185,7 +183,6 @@ export default function Home() {
           <div className="pointer-events-none absolute -right-24 top-4 h-72 w-72 animate-pulse rounded-full bg-slate-200/60 blur-3xl [animation-duration:8s]" />
 
           <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-8 text-center sm:px-6 sm:pb-10 sm:pt-10 lg:px-8">
-
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/90 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-teal-700 backdrop-blur-sm">
               <Sparkles size={14} />
               YOUR EVERYDAY DIGITAL TOOLKIT
@@ -197,11 +194,9 @@ export default function Home() {
             </h1>
 
             <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-              Simplify your everyday work with fast online tools.
-              Convert, edit, calculate and create — all from one place.
+              Simplify your everyday work with fast online tools. Convert, edit,
+              calculate and create — all from one place.
             </p>
-
-            {/* Search Bar */}
 
             {/* Search Bar */}
             <form
@@ -227,29 +222,58 @@ export default function Home() {
               </button>
             </form>
 
-
+            {/* Popular Quick Links (including SEO target-size pages) */}
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
               <span>Popular:</span>
-              <Link href="/pdf" className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700">
+              <Link
+                href="/pdf"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
                 PDF Converter
               </Link>
-              <Link href="/image/image-compressor" className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700">
+              <Link
+                href="/image/image-compressor"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
                 Image Compressor
               </Link>
-              <Link href="/qr-barcode" className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700">
+              <Link
+                href="/resize-image-to-20kb"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
+                Resize to 20KB
+              </Link>
+              <Link
+                href="/resize-image-to-50kb"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
+                Resize to 50KB
+              </Link>
+              <Link
+                href="/resize-image-to-100kb"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
+                Resize to 100KB
+              </Link>
+              <Link
+                href="/qr-barcode"
+                className="rounded-full bg-slate-100/90 px-3 py-1 transition-colors hover:bg-teal-50 hover:text-teal-700"
+              >
                 QR Generator
               </Link>
             </div>
 
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 sm:text-sm">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck size={16} className="text-teal-600" /> Privacy focused
+                <ShieldCheck size={16} className="text-teal-600" /> Privacy
+                focused
               </span>
               <span className="flex items-center gap-1.5">
                 <Zap size={16} className="text-teal-600" /> Fast processing
               </span>
               <span className="flex items-center gap-1.5">
-                <LockKeyhole size={16} className="text-slate-600" /> No account required
+                <LockKeyhole size={16} className="text-slate-600" /> No account
+                required
               </span>
             </div>
           </div>
@@ -317,7 +341,9 @@ export default function Home() {
               <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#00796b]">
                 Get started
               </p>
-              <h2 className="text-2xl font-bold text-slate-800 sm:text-3xl">Popular tools</h2>
+              <h2 className="text-2xl font-bold text-slate-800 sm:text-3xl">
+                Popular tools
+              </h2>
               <p className="mt-1.5 text-sm text-slate-500">
                 Quick access to some useful everyday tools.
               </p>
@@ -352,7 +378,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
 
         {/* Privacy Section */}
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
@@ -396,10 +421,8 @@ export default function Home() {
             Explore all tools <ArrowRight size={17} />
           </Link>
         </section>
-
       </main>
       <Footer />
-
     </>
   );
 }

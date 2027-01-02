@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResizerWorkspace";
@@ -6,7 +5,7 @@ import TargetImageResizerWorkspace from "@/features/image/edit/TargetImageResize
 export const metadata: Metadata = {
   title: "Resize Image to 50KB Online Free",
   description:
-    "Reduce your photo or signature to 50KB or less for application forms and uploads. Compress JPG, PNG and WebP images online with PDFLY.Tools.",
+    "Reduce your photo or signature to 50KB or less for application forms and uploads. Compress JPG, PNG and WebP images online with UTLIVO.",
   alternates: {
     canonical: "/resize-image-to-50kb",
   },
@@ -23,7 +22,7 @@ const steps = [
   {
     number: "1",
     title: "Upload",
-    description: "Upload your JPG or PNG image.",
+    description: "Upload your JPG, PNG or WebP image.",
   },
   {
     number: "2",
@@ -32,13 +31,13 @@ const steps = [
   },
   {
     number: "3",
-    title: "Adjust",
-    description: "Set crop or dimensions if your form requires them.",
+    title: "Choose format & compress",
+    description: "Select JPG or WebP and click Compress to 50KB.",
   },
   {
     number: "4",
     title: "Download",
-    description: "Resize, check the image and download it.",
+    description: "Check the compressed image and download it.",
   },
 ];
 
@@ -63,13 +62,11 @@ const faqs = [
   },
   {
     question: "My form asks for 20KB to 50KB. Will this work?",
-    answer:
-      "Yes, if the final size falls within that range.",
+    answer: "Yes, if the final size falls within that range.",
   },
   {
     question: "Can I use it for a signature?",
-    answer:
-      "Yes. Use a clear scan or photo on plain white paper.",
+    answer: "Yes. Use a clear scan or photo on plain white paper.",
   },
   {
     question: "Does resizing change pixel dimensions?",
@@ -83,14 +80,14 @@ export default function ResizeImageTo50KBPage() {
     <main className="min-h-screen bg-slate-50 text-slate-800">
       {/* Page Heading */}
       <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-14">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <div className="mx-auto max-w-7xl px-4 py-4 text-center sm:px-6 lg:px-8">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Resize Image to 50KB Online
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            Reduce your photo or signature to 50KB or less for
-            application forms and uploads.
+          <p className="mx-auto mt-1 max-w-2xl text-xs text-slate-500 sm:text-sm">
+            Reduce your photo or signature to 50KB or less for application forms
+            and uploads.
           </p>
         </div>
       </section>
@@ -116,9 +113,7 @@ export default function ResizeImageTo50KBPage() {
                 {step.number}
               </div>
 
-              <h3 className="font-bold text-slate-800">
-                {step.title}
-              </h3>
+              <h3 className="font-bold text-slate-800">{step.title}</h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 {step.description}
@@ -141,9 +136,7 @@ export default function ResizeImageTo50KBPage() {
                 key={tip.title}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-5"
               >
-                <h3 className="font-bold text-slate-800">
-                  {tip.title}
-                </h3>
+                <h3 className="font-bold text-slate-800">{tip.title}</h3>
 
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   {tip.description}
@@ -161,9 +154,7 @@ export default function ResizeImageTo50KBPage() {
         </h2>
 
         <article className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="font-bold text-slate-800">
-            {tips[1].title}
-          </h3>
+          <h3 className="font-bold text-slate-800">{tips[1].title}</h3>
 
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {tips[1].description}
@@ -214,6 +205,13 @@ export default function ResizeImageTo50KBPage() {
         </p>
 
         <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/resize-image-to-20kb"
+            className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:text-teal-700"
+          >
+            Resize to 20KB
+          </Link>
+
           <Link
             href="/resize-image-to-100kb"
             className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:text-teal-700"
