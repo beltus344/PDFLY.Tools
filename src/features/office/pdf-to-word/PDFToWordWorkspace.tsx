@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentLoadingTask } from "pdfjs-dist";
@@ -12,7 +12,6 @@ import {
     Loader2,
     CheckCircle2,
 } from "lucide-react";
-import type { Paragraph } from "docx";
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 const MAX_PAGES = 100;
@@ -21,6 +20,8 @@ interface ExtractedTextItem {
     str: string;
     x: number;
     y: number;
+    width: number;
+    height: number;
 }
 
 interface TextLine {
@@ -29,17 +30,15 @@ interface TextLine {
 }
 
 function groupTextIntoLines(items: ExtractedTextItem[]): string[] {
-    const sortedItems = [...items].sort((a, b) => {
-        if (Math.abs(a.y - b.y) > 3) {
-            return b.y - a.y;
-        }
-        return a.x - b.x;
-    });
+    const sortedItems = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
 
     const lines: TextLine[] = [];
 
     for (const item of sortedItems) {
-        const existingLine = lines.find((line) => Math.abs(line.y - item.y) <= 3);
+        const tolerance = Math.max(2, Math.min(5, item.height * 0.3));
+        const existingLine = lines.find(
+            (line) => Math.abs(line.y - item.y) <= Math.max(tolerance, item.height * 0.3)
+        );
 
         if (existingLine) {
             existingLine.items.push(item);
@@ -56,10 +55,13 @@ function groupTextIntoLines(items: ExtractedTextItem[]): string[] {
         .map((line) =>
             line.items
                 .sort((a, b) => a.x - b.x)
-                .map((item) => item.str.trim())
-                .filter(Boolean)
-                .join(" ")
-                .replace(/\s+/g, " ")
+                .reduce((result, item, index, lineItems) => {
+                    if (!index) return item.str;
+                    const previous = lineItems[index - 1];
+                    const gap = item.x - (previous.x + previous.width);
+                    const addSpace = gap > Math.max(1.5, item.height * 0.18) && !result.endsWith(" ");
+                    return result + (addSpace ? " " : "") + item.str;
+                }, "")
                 .trim()
         )
         .filter(Boolean);
@@ -154,7 +156,7 @@ export default function PDFToWordWorkspace() {
     };
 
     const convertToWord = async () => {
-                if (!file) {
+        if (!file) {
             setError("Please upload a PDF file first.");
             return;
         }
@@ -163,149 +165,134 @@ export default function PDFToWordWorkspace() {
         setSuccess("");
         setProgress(0);
         setIsConverting(true);
-
         let loadingTask: PDFDocumentLoadingTask | null = null;
 
-
-
         try {
-            const { Document, Packer, Paragraph: ParagraphConstructor, TextRun } = await import("docx");
-            setProgressText("Loading PDF processing engine...");
+            const { Document, Packer, Paragraph, TextRun, ImageRun } = await import("docx");
             const pdfjs = await import("pdfjs-dist");
             pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-
-            const fileData = new Uint8Array(await file.arrayBuffer());
-            loadingTask = pdfjs.getDocument({ data: fileData });
+            loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
 
             setProgressText("Reading PDF document...");
             const pdf = await loadingTask.promise;
-
             if (pdf.numPages > MAX_PAGES) {
-                throw new Error(
-                    `This PDF has ${pdf.numPages} pages. Maximum supported pages: ${MAX_PAGES}.`
-                );
+                throw new Error(`This PDF has ${pdf.numPages} pages. Maximum supported pages: ${MAX_PAGES}.`);
             }
-
             setPageCount(pdf.numPages);
 
-            const extractedPages: string[][] = [];
+            const sections: Array<{
+                properties: { page: { size: { width: number; height: number }; margin: { top: number; right: number; bottom: number; left: number } } };
+                children: InstanceType<typeof Paragraph>[];
+            }> = [];
             let totalLines = 0;
+            let pagesWithoutText = 0;
 
             for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-                setProgressText(
-                    `Extracting text from page ${pageNumber} of ${pdf.numPages}...`
-                );
-
+                setProgressText(`Rendering page ${pageNumber} of ${pdf.numPages}...`);
                 const page = await pdf.getPage(pageNumber);
+                const viewport = page.getViewport({ scale: 1 });
                 const textContent = await page.getTextContent();
                 const textItems: ExtractedTextItem[] = [];
 
                 for (const item of textContent.items) {
-                    if (
-                        "str" in item &&
-                        "transform" in item &&
-                        typeof item.str === "string" &&
-                        Array.isArray(item.transform)
-                    ) {
-                        const x = Number(item.transform[4]);
-                        const y = Number(item.transform[5]);
-
-                        if (item.str.trim()) {
-                            textItems.push({ str: item.str, x, y });
-                        }
+                    if (!("str" in item) || !("transform" in item) || !item.str.trim()) continue;
+                    const x = item.transform[4];
+                    const y = item.transform[5];
+                    const height = item.height || Math.hypot(item.transform[2], item.transform[3]) || 11;
+                    if (Number.isFinite(x) && Number.isFinite(y)) {
+                        textItems.push({ str: item.str, x, y, width: item.width || 0, height });
                     }
                 }
 
-                const pageLines = groupTextIntoLines(textItems);
-                extractedPages.push(pageLines);
-                totalLines += pageLines.length;
+                const lines = groupTextIntoLines(textItems);
+                totalLines += lines.length;
+                if (lines.length === 0) pagesWithoutText++;
 
-                setProgress(Math.round((pageNumber / pdf.numPages) * 70));
+                const pixelBudget = Math.min(4_000_000, 60_000_000 / pdf.numPages);
+                const renderScale = Math.min(
+                    2,
+                    2200 / Math.max(viewport.width, viewport.height),
+                    Math.sqrt(pixelBudget / (viewport.width * viewport.height))
+                );
+                const renderViewport = page.getViewport({ scale: renderScale });
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.ceil(renderViewport.width);
+                canvas.height = Math.ceil(renderViewport.height);
+                const context = canvas.getContext("2d", { alpha: false });
+                if (!context) throw new Error("Your browser could not create a page-rendering canvas.");
+
+                await page.render({ canvasContext: context, viewport: renderViewport, canvas }).promise;
+                const imageBytes = await new Promise<Uint8Array>((resolve, reject) => {
+                    canvas.toBlob(async (blob) => {
+                        if (!blob) {
+                            reject(new Error(`Unable to render PDF page ${pageNumber}.`));
+                            return;
+                        }
+                        resolve(new Uint8Array(await blob.arrayBuffer()));
+                    }, "image/png");
+                });
+
+                const children: InstanceType<typeof Paragraph>[] = [
+                    new Paragraph({
+                        children: [new ImageRun({
+                            type: "png",
+                            data: imageBytes,
+                            transformation: { width: viewport.width * (96 / 72), height: viewport.height * (96 / 72) },
+                        })],
+                        spacing: { before: 0, after: 0 },
+                    }),
+                    ...lines.map((line) => new Paragraph({
+                        children: [new TextRun({ text: line, vanish: true, size: 2 })],
+                        spacing: { before: 0, after: 0, line: 20 },
+                    })),
+                ];
+
+                sections.push({
+                    properties: {
+                        page: {
+                            size: { width: Math.round(viewport.width * 20), height: Math.round(viewport.height * 20) },
+                            margin: { top: 0, right: 0, bottom: 0, left: 0 },
+                        },
+                    },
+                    children,
+                });
+
+                canvas.width = 0;
+                canvas.height = 0;
                 page.cleanup();
-            }
-
-            if (totalLines === 0) {
-                throw new Error("NO_TEXT_FOUND");
+                setProgress(Math.round((pageNumber / pdf.numPages) * 82));
             }
 
             setExtractedLineCount(totalLines);
-            setProgressText("Creating Word document...");
-
-            const paragraphs: Paragraph[] = [];
-
-            extractedPages.forEach((pageLines, pageIndex) => {
-                pageLines.forEach((line, lineIndex) => {
-                    paragraphs.push(
-                        new ParagraphConstructor({
-                            children: [
-                                new TextRun({
-                                    text: line,
-                                    font: "Arial",
-                                    size: 22,
-                                }),
-                            ],
-                            spacing: { after: 100 },
-                            pageBreakBefore:
-                                preservePageBreaks && pageIndex > 0 && lineIndex === 0,
-                        })
-                    );
-                });
-            });
-
-            const wordDocument = new Document({
-                sections: [
-                    {
-                        properties: {
-                            page: {
-                                margin: { top: 900, right: 900, bottom: 900, left: 900 },
-                            },
-                        },
-                        children: paragraphs,
-                    },
-                ],
-            });
-
-            setProgress(85);
-            setProgressText("Generating DOCX file...");
-
+            setProgressText("Generating Word document...");
+            const documentSections = preservePageBreaks
+                ? sections
+                : [{ properties: sections[0].properties, children: sections.flatMap((section) => section.children) }];
+            const wordDocument = new Document({ sections: documentSections });
             const blob = await Packer.toBlob(wordDocument);
-            const outputName = file.name.replace(/\.pdf$/i, "") + ".docx";
-
             const downloadUrl = URL.createObjectURL(blob);
             const anchor = document.createElement("a");
             anchor.href = downloadUrl;
-            anchor.download = outputName;
+            anchor.download = `${file.name.replace(/\.pdf$/i, "")}.docx`;
             document.body.appendChild(anchor);
             anchor.click();
             anchor.remove();
-
             window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
 
             setProgress(100);
             setProgressText("Conversion completed.");
-            setSuccess(
-                `Successfully converted ${pdf.numPages} page(s) into a Word document.`
-            );
+            setSuccess(`Rendered ${pdf.numPages} page(s) with ${totalLines} searchable text line(s).`);
+            if (pagesWithoutText > 0) {
+                setError(`${pagesWithoutText} page(s) had no selectable text. Their appearance is preserved, but OCR is required to extract their text.`);
+            }
         } catch (err) {
             console.error("PDF to Word conversion error:", err);
-
-            if (err instanceof Error && err.message === "NO_TEXT_FOUND") {
-                setError(
-                    "No selectable text was found. This may be a scanned PDF. OCR support is not available in this version."
-                );
-            } else {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Unable to convert this PDF. Please try another file."
-                );
-            }
-
+            setError(err instanceof Error ? err.message : "Unable to convert this PDF. Please try another file.");
             setProgressText("");
         } finally {
             if (loadingTask) {
                 try {
-                                await loadingTask.destroy();
+                    await loadingTask.destroy();
                 } catch (destroyError) {
                     console.warn("PDF processing cleanup warning:", destroyError);
                 }

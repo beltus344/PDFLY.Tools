@@ -34,6 +34,12 @@ const implementedTools = [
   "office/excel-to-csv",
 ];
 
+const seoLandingPages = [
+  "/resize-image-to-100kb",
+  "/resize-image-to-50kb",
+  "/resize-image-to-20kb",
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
     "",
@@ -58,6 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...staticPages,
       ...categoryPages,
       ...toolPages,
+      ...seoLandingPages,
     ]),
   ];
 
@@ -70,6 +77,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? 1
         : path === "/tools"
           ? 0.9
-          : 0.7,
+          : seoLandingPages.includes(path)
+            ? 0.85
+            : 0.7,
   }));
 }
